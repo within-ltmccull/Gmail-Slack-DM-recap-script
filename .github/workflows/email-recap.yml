@@ -1,0 +1,34 @@
+name: Email Recap
+
+on:
+  schedule:
+    # All times in UTC. ET = UTC-4 (EDT, Mar–Nov) / UTC-5 (EST, Nov–Mar)
+    # 7:00 AM ET  → 11:00 UTC
+    - cron: "0 11 * * 1-5"
+    # 11:00 AM ET → 15:00 UTC
+    - cron: "0 15 * * 1-5"
+    # 4:00 PM ET  → 20:00 UTC
+    - cron: "0 20 * * 1-5"
+
+  # Allows you to trigger manually from the GitHub Actions tab
+  workflow_dispatch:
+
+jobs:
+  recap:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run recap script
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GMAIL_MCP_TOKEN: ${{ secrets.GMAIL_MCP_TOKEN }}
+          SLACK_MCP_TOKEN: ${{ secrets.SLACK_MCP_TOKEN }}
+        run: node recap.js
